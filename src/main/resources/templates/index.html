@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!--
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
+-->
+<html xmlns="https://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+    <head>
+        <title>Klinika Medyczna</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
+        <link rel="stylesheet"
+              href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" crossorigin="anonymous">
+        <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.4.1/css/all.css" crossorigin="anonymous">
+        <script src="https://canvasjs.com/assets/script/canvasjs.min.js"></script>
+        <script th:src="@{/functions.js}"></script>
+    </head>
+    <body class="bg-light">
+        
+        <nav class="navbar navbar-dark bg-dark mb-4">
+            <div class="container">
+                <span class="navbar-brand mb-0 h1" th:text="${appName}">System Kliniki</span>
+                <div class="d-flex align-items-center text-white">
+                    <span class="me-3"><i class="fas fa-user-md mr-1"></i>Zalogowany jako:<strong sec:authentication="name">tomcat</strong></span>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-sign-out-alt mr-1"></i>Wyloguj</button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card p-3 shadow-sm bg-white">
+                        <h5><i class="fas fa-chart-pie text-primary mr-2"></i>Statystyki Sesji i Systemu</h5>
+                        <p class="mb-1">Twoje odwiedziny w tej sesji (Licznik sesyjny): <span class="badge bg-primary fs-6" th:text="${sessionCounter}">0</span></p>
+                        <p class="mb-0 text-muted">Wersja aplikacji: <span th:text="${appVersion}">1.0.0</span> | Kompilacja: <span th:text="${buildTime}">teraz</span></p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-3 shadow-sm bg-info text-white">
+                        <h5><i class="fas fa-broadcast-tower mr-2"></i>Monitorowanie (na żywo)</h5>
+                        <p class="mb-1">Status łączenia strumieniowego: <span id="ws-status" class="badge bg-warning text-dark">Łączenie...</span></p>
+                        <p class="mb-0">Łączna liczba zarejestrowanych pacjentów w bazie głównej: <strong id="live-total-counter">Wyliczanie...</strong></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card p-3 shadow-sm">
+                        <h4 class="mb-3"><i class="fas fa-user-plus text-success mr-1"></i> Rejestracja Pacjenta</h4>
+                        <div class="mb-2">
+                            <label class="form-label">Imię</label>
+                            <input type="text" id="p-name" class="form-control form-control-sm" placeholder="np. Jan">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Nazwisko</label>
+                            <input type="text" id="p-surname" class="form-control form-control-sm" placeholder="np. Kowalski">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Powód wizyty / Opis objawów</label>
+                            <textarea id="p-illness" class="form-control form-control-sm" rows="2" placeholder="Opis dolegliwości..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gabinet docelowy</label>
+                            <select id="p-room" class="form-select form-select-sm">
+                                <option value="101">Gabinet 101 - Kardiologiczny</option>
+                                <option value="102">Gabinet 102 - Stomatologiczny</option>
+                                <option value="103">Gabinet 103 - Ortopedyczny</option>
+                                <option value="104">Gabinet 104 - Laryngologiczny</option>
+                                <option value="105">Gabinet 105 - Neurologiczny</option>
+                                <option value="106">Gabinet 106 - Dermatologiczny</option>
+                            </select>
+                        </div>
+                        <button onclick="addPatient()" class="btn btn-success btn-sm w-100"><i class="fas fa-plus-circle mr-1"></i> Zarejestruj w systemie</button>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="card p-3 shadow-sm h-100">
+                        <h4><i class="fas fa-chart-line text-info mr-2"></i>Obłożenie gabinetów na Żywo</h4>
+                        <div id="chartContainer" style="height: 230px; width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-12">
+                    <div class="card p-3 shadow-sm mb-5">
+                        <h4><i class="fas fa-folder-open text-warning mr-1"></i>Kartoteka Pacjentów</h4>
+                        <table class="table table-striped table-hover align-middle mt-3">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Imię</th>
+                                    <th>Nazwisko</th>
+                                    <th>Opis choroby / Cel wizyty</th>
+                                    <th>Gabinet</th>
+                                    <th class="text-center">Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-table-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script th:inline="javascript">
+            const contextPath = /*[[@{/}]]*/ '/';
+        </script>
+        
+    </body>
+</html>
